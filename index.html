@@ -1,0 +1,662 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Money Simulator | AlphaGen Learning</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+:root{
+ --purple:#5E48C4;
+ --purpleDark:#4A3AAD;
+ --pale:#EAE7FE;
+ --ghost:#F5F4FF;
+ --yellow:#FFD071;
+ --nearBlack:#1A1A1A;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;height:100dvh;display:flex;flex-direction:column;
+ background:var(--ghost);font-family:Poppins,sans-serif;color:var(--nearBlack);
+}
+button,select{font-family:inherit;cursor:pointer}
+header{
+ background:var(--purple);color:white;padding:13px 20px;
+ display:flex;align-items:center;justify-content:space-between;gap:12px;
+ box-shadow:0 3px 10px #0001;
+}
+.brand{display:flex;align-items:center;gap:14px;font-weight:800}
+.logo{
+ background:var(--yellow);color:#222;padding:9px 15px;
+ border-radius:11px;font-size:12px;font-weight:800;
+}
+.counter{
+ background:var(--purpleDark);padding:9px 14px;
+ border-radius:10px;font-size:13px;font-weight:800;
+}
+main{flex:1;min-height:0;overflow-y:auto;padding:18px}
+.slide{
+ display:none;width:100%;max-width:1100px;min-height:100%;
+ margin:auto;flex-direction:column;align-items:center;
+ justify-content:center;gap:16px;
+}
+.slide.active{display:flex}
+.title{
+ font-size:clamp(24px,3vw,35px);font-weight:800;
+ text-align:center;margin:0;
+}
+.tag{
+ background:var(--pale);color:var(--purple);
+ padding:7px 15px;border-radius:30px;font-size:12px;font-weight:800;
+}
+.subtitle{font-size:13px;color:#666;text-align:center;margin:0}
+.card{
+ background:white;border:2px solid var(--pale);border-radius:20px;
+ padding:20px;width:100%;box-shadow:0 5px 15px #5e48c410;
+}
+.grid2,.grid4{display:grid;gap:16px;width:100%}
+.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.btn{
+ border:0;border-radius:12px;background:var(--purple);
+ color:white;padding:11px 19px;font-size:13px;font-weight:800;
+ text-decoration:none;display:inline-block;
+}
+.btn:hover{background:var(--purpleDark)}
+.btn-yellow{background:var(--yellow);color:#222}
+.btn-yellow:hover{background:#e6b84a}
+.btn-outline{
+ background:white;color:var(--purple);
+ border:2px solid var(--purple);
+}
+.actions{
+ display:flex;align-items:center;justify-content:center;
+ flex-wrap:wrap;gap:10px;margin-top:12px;
+}
+.question{font-size:17px;font-weight:800;margin:0 0 14px}
+.choices{display:grid;gap:10px}
+.choice{
+ border:2px solid #dedbea;background:#faf9ff;
+ border-radius:13px;padding:13px;width:100%;
+ font-size:13px;font-weight:700;text-align:center;
+}
+.choice:hover{border-color:var(--purple)}
+.choice.correct{background:#dcfce7;border-color:#16a34a}
+.choice.wrong{background:#fff1f2;border-color:#ef4444}
+.feedback{
+ min-height:23px;margin-top:10px;
+ text-align:center;color:var(--purple);
+ font-size:13px;font-weight:800;
+}
+.step{text-align:center}
+.step-icon{
+ width:90px;height:90px;border-radius:50%;
+ background:var(--ghost);display:grid;place-items:center;
+ font-size:47px;margin:0 auto 12px;
+}
+.step strong{font-size:15px}
+.step p{font-size:12px;color:#555;line-height:1.6}
+.note{
+ background:#f0edff;border:2px solid #d8d1ff;
+ border-radius:13px;padding:12px;color:var(--purple);
+ font-size:12px;font-weight:700;
+}
+.scratch{
+ display:inline-flex;align-items:center;flex-wrap:wrap;gap:5px;
+ padding:9px 12px;border-radius:8px;color:white;
+ font:600 14px Arial,sans-serif;
+ box-shadow:inset 0 -3px #0002;
+}
+.motion{background:#4C97FF}
+.control{background:#FFAB19}
+.sensing{background:#5CB1D6}
+.event{background:#FFBF00}
+.variable{background:#FF8C1A}
+.operator{background:#59C059}
+.bubble{
+ background:white;color:#222;border-radius:20px;
+ padding:3px 8px;font-weight:700;
+}
+.blockstack{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+.game-grid{
+ display:grid;grid-template-columns:repeat(5,1fr);
+ gap:5px;width:min(100%,330px);aspect-ratio:1;
+ margin:auto;padding:8px;background:#e5ddff;
+ border:3px solid var(--purple);border-radius:14px;
+}
+.cell{
+ background:white;border:2px solid #d5cbf8;border-radius:7px;
+ display:flex;align-items:center;justify-content:center;
+ font-size:clamp(20px,3vw,36px);position:relative;
+ transition:background .2s,transform .2s;
+}
+.cell.player{background:#e3f7ff}
+.cell.money{background:#fff0c4}
+.cell.hit{background:#dcfce7;transform:scale(1.05)}
+.hud{
+ display:flex;justify-content:space-around;align-items:center;
+ font-size:17px;font-weight:800;color:var(--purple);
+ margin-bottom:12px;
+}
+.dpad{
+ display:grid;grid-template-columns:repeat(3,45px);
+ gap:5px;justify-content:center;margin-top:12px;
+}
+.dpad button{
+ background:var(--purple);color:white;border:0;
+ border-radius:10px;height:42px;font-size:18px;font-weight:800;
+}
+.dpad .blank{visibility:hidden}
+footer{
+ background:white;border-top:1px solid #ddd;
+ display:flex;justify-content:space-between;align-items:center;
+ padding:11px 20px;gap:10px;
+}
+footer select{
+ border:2px solid var(--pale);border-radius:10px;
+ padding:9px;font-size:12px;font-weight:700;
+ color:var(--purple);max-width:210px;
+}
+@media(max-width:750px){
+ .grid2{grid-template-columns:1fr}
+ .grid4{grid-template-columns:repeat(2,1fr)}
+ .card{padding:14px}
+ .brand{font-size:12px;flex-wrap:wrap}
+ .step-icon{width:65px;height:65px;font-size:35px}
+ .game-grid{width:min(100%,250px)}
+}
+</style>
+</head>
+
+<body>
+<header>
+<div class="brand">
+<div class="logo">ALPHAGEN LEARNING</div>
+<div>Scratch - Game Based Learning</div>
+</div>
+<div class="counter" id="counter">1 / 9</div>
+</header>
+
+<main>
+
+<!-- SLIDE 1 -->
+<section class="slide active" id="slide1">
+<div class="tag">SCRATCH GAME DEVELOPMENT</div>
+<div style="font-size:80px">💰 🧍 🪙</div>
+<h1 class="title" style="color:var(--purple);font-size:43px">
+Money Simulator!
+</h1>
+<button class="btn btn-yellow" onclick="go(2)">
+Start Adventure <i class="fa-solid fa-arrow-right"></i>
+</button>
+</section>
+
+<!-- SLIDE 2 -->
+<section class="slide" id="slide2">
+<div class="tag">LET'S PLAY</div>
+<h2 class="title">Play Money Simulator!</h2>
+<div class="card" style="max-width:580px;text-align:center">
+<img
+ src="https://uploads.scratch.mit.edu/get_image/project/1004261981_480x360.png"
+ alt="Money Simulator Scratch game"
+ style="width:100%;max-width:440px;max-height:285px;object-fit:contain;border-radius:12px"
+ onerror="this.style.display='none';document.getElementById('fallback').style.display='block'"
+>
+<div id="fallback" style="display:none;font-size:70px;padding:35px">💰 🧍 🪙</div>
+<div class="actions">
+<a class="btn" href="https://scratch.mit.edu/projects/1004261981/" target="_blank" rel="noopener noreferrer">
+<i class="fa-solid fa-play"></i> Open Scratch Game
+</a>
+</div>
+</div>
+</section>
+
+<!-- SLIDE 3 -->
+<section class="slide" id="slide3">
+<div class="tag">WARM-UP</div>
+<h2 class="title">Think Like a Game Creator!</h2>
+<div class="grid2">
+<div class="card">
+<p class="question">1. What should happen when the player collects the money pouch?</p>
+<div class="choices">
+<button class="choice" onclick="prediction(this,'warm1')">💰 Increase the score</button>
+<button class="choice" onclick="prediction(this,'warm1')">🎨 Change the background</button>
+<button class="choice" onclick="prediction(this,'warm1')">🧍 Change the player costume</button>
+</div>
+<div class="feedback" id="warm1"></div>
+</div>
+<div class="card">
+<p class="question">2. Where should the next money pouch appear?</p>
+<div class="choices">
+<button class="choice" onclick="prediction(this,'warm2')">📍 At the same position</button>
+<button class="choice" onclick="prediction(this,'warm2')">🎲 At a random position</button>
+<button class="choice" onclick="prediction(this,'warm2')">👤 Always beside the player</button>
+</div>
+<div class="feedback" id="warm2"></div>
+</div>
+</div>
+</section>
+
+<!-- SLIDE 4 -->
+<section class="slide" id="slide4">
+<div class="tag">GAME DEVELOPMENT PLAN</div>
+<h2 class="title">Let's Build in 4 Steps!</h2>
+<div class="grid4">
+<div class="card step">
+<div class="step-icon">▦</div>
+<strong>Part 1</strong>
+<p>Add the grid, money pouch and player sprite.</p>
+</div>
+<div class="card step">
+<div class="step-icon">🧍</div>
+<strong>Part 2</strong>
+<p>Code for the player movement.</p>
+</div>
+<div class="card step">
+<div class="step-icon">🪙</div>
+<strong>Part 3</strong>
+<p>Code randomizing the money pouch movement.</p>
+</div>
+<div class="card step">
+<div class="step-icon">📋</div>
+<strong>Part 4</strong>
+<p>Code for score and life.</p>
+</div>
+</div>
+<button class="btn btn-yellow" onclick="go(5)">
+Let's Build! <i class="fa-solid fa-arrow-right"></i>
+</button>
+</section>
+
+<!-- SLIDE 5 -->
+<section class="slide" id="slide5">
+<div class="tag">PART 1 • DESIGN</div>
+<h2 class="title">Create Your Game Grid!</h2>
+<div class="grid2">
+<div class="card">
+<div class="game-grid" id="designGrid"></div>
+<p class="subtitle" style="margin-top:10px">Your game preview</p>
+</div>
+<div class="card">
+<p class="question">Build your game world!</p>
+<div class="actions">
+<button class="btn" onclick="designStep('grid')">▦ Add Grid</button>
+<button class="btn" onclick="designStep('player')">🧍 Add Player</button>
+<button class="btn" onclick="designStep('money')">💰 Add Money</button>
+</div>
+<div class="feedback" id="designFeedback"></div>
+<div class="note" style="margin-top:15px">
+Sprites: Player and Money Pouch
+</div>
+</div>
+</div>
+</section>
+
+<!-- SLIDE 6 -->
+<section class="slide" id="slide6">
+<div class="tag">PART 2 • MOVEMENT</div>
+<h2 class="title">Move the Player!</h2>
+<div class="grid2">
+<div class="card">
+<div class="game-grid" id="moveGrid"></div>
+<div class="dpad">
+<span class="blank"></span>
+<button onclick="moveDemo(0,-1)">↑</button>
+<span class="blank"></span>
+<button onclick="moveDemo(-1,0)">←</button>
+<button onclick="resetMove()">↺</button>
+<button onclick="moveDemo(1,0)">→</button>
+<span class="blank"></span>
+<button onclick="moveDemo(0,1)">↓</button>
+<span class="blank"></span>
+</div>
+<div class="feedback" id="moveFeedback">Use the arrows to move the player.</div>
+</div>
+<div class="card">
+<p class="question">Which block moves the player to the right?</p>
+<div class="choices">
+<button class="choice" onclick="quiz(this,false,'movementQuiz')">
+<span class="scratch motion">change y by <span class="bubble">10</span></span>
+</button>
+<button class="choice" onclick="quiz(this,true,'movementQuiz')">
+<span class="scratch motion">change x by <span class="bubble">10</span></span>
+</button>
+<button class="choice" onclick="quiz(this,false,'movementQuiz')">
+<span class="scratch motion">change x by <span class="bubble">-10</span></span>
+</button>
+</div>
+<div class="feedback" id="movementQuiz"></div>
+<div class="actions">
+<a class="btn btn-outline" href="https://scratchconceptmotion.vercel.app/" target="_blank">Revise Motion</a>
+<a class="btn btn-outline" href="https://scratchconceptcoordinates.vercel.app/" target="_blank">Revise Coordinates</a>
+</div>
+</div>
+</div>
+</section>
+
+<!-- SLIDE 7 -->
+<section class="slide" id="slide7">
+<div class="tag">PART 3 • RANDOMNESS</div>
+<h2 class="title">Where Will the Money Appear?</h2>
+<div class="grid2">
+<div class="card">
+<div class="game-grid" id="randomGrid"></div>
+<div class="actions">
+<button class="btn btn-yellow" onclick="randomMoney()">🎲 Random Position</button>
+<button class="btn btn-outline" onclick="resetRandom()">↺ Reset</button>
+</div>
+<div class="feedback" id="randomFeedback">Click to move the money pouch!</div>
+</div>
+<div class="card">
+<p class="question">Which block helps choose a random position?</p>
+<div class="choices">
+<button class="choice" onclick="quiz(this,false,'randomQuiz')">
+<span class="scratch operator"><span class="bubble">10</span> + <span class="bubble">20</span></span>
+</button>
+<button class="choice" onclick="quiz(this,false,'randomQuiz')">
+<span class="scratch sensing">mouse x</span>
+</button>
+<button class="choice" onclick="quiz(this,true,'randomQuiz')">
+<span class="scratch operator">pick random <span class="bubble">1</span> to <span class="bubble">5</span></span>
+</button>
+</div>
+<div class="feedback" id="randomQuiz"></div>
+<div class="actions">
+<a class="btn btn-outline" href="https://scratchconceptrandom.vercel.app/" target="_blank">Revise random</a>
+</div>
+</div>
+</div>
+</section>
+
+<!-- SLIDE 8 -->
+<section class="slide" id="slide8">
+<div class="tag">PART 4 • SCORE & LIFE</div>
+<h2 class="title">Collect Money and Track Lives!</h2>
+<div class="grid2">
+<div class="card">
+<div class="hud">
+<span>Score: <span id="scoreValue">0</span></span>
+<span>Lives: <span id="lifeValue">3</span></span>
+</div>
+<div class="game-grid" id="playGrid"></div>
+<div class="dpad">
+<span class="blank"></span>
+<button onclick="playMove(0,-1)">↑</button>
+<span class="blank"></span>
+<button onclick="playMove(-1,0)">←</button>
+<button onclick="resetPlay()">↺</button>
+<button onclick="playMove(1,0)">→</button>
+<span class="blank"></span>
+<button onclick="playMove(0,1)">↓</button>
+<span class="blank"></span>
+</div>
+<div class="actions">
+<button class="btn btn-outline" onclick="loseLife()">Lose 1 Life</button>
+</div>
+<div class="feedback" id="playFeedback">Collect the money pouch!</div>
+</div>
+<div class="card">
+<p class="question">Which condition checks if the player has collected the money pouch?</p>
+<div class="choices">
+<button class="choice" onclick="quiz(this,true,'scoreQuiz')">
+<span class="scratch sensing">touching <span class="bubble">Money Pouch ▼</span> ?</span>
+</button>
+<button class="choice" onclick="quiz(this,false,'scoreQuiz')">
+<span class="scratch operator"><span class="bubble">Score</span> &gt; <span class="bubble">10</span></span>
+</button>
+<button class="choice" onclick="quiz(this,false,'scoreQuiz')">
+<span class="scratch sensing">mouse down?</span>
+</button>
+</div>
+<div class="feedback" id="scoreQuiz"></div>
+<div class="actions">
+<a class="btn btn-outline" href="https://scratchconceptconditions.vercel.app/" target="_blank">Revise Conditions</a>
+</div>
+<div class="note" style="margin-top:12px">When lives reach 0, the game ends.</div>
+</div>
+</div>
+</section>
+
+<!-- SLIDE 9 -->
+<section class="slide" id="slide9">
+<div class="tag">FINAL CHALLENGE</div>
+<h2 class="title">Send a Game Over Message!</h2>
+<div class="grid2">
+<div class="card">
+<p class="question">The player has 0 lives. Which block sends a message to end the game?</p>
+<div class="choices">
+<button class="choice" onclick="quiz(this,false,'finalQuiz')">
+<span class="scratch variable">change <span class="bubble">Score ▼</span> by <span class="bubble">1</span></span>
+</button>
+<button class="choice" onclick="quiz(this,true,'finalQuiz')">
+<span class="scratch event">broadcast <span class="bubble">Game Over ▼</span></span>
+</button>
+<button class="choice" onclick="quiz(this,false,'finalQuiz')">
+<span class="scratch motion">go to random position</span>
+</button>
+</div>
+<div class="feedback" id="finalQuiz"></div>
+</div>
+<div class="card">
+<p class="question">Watch the message travel!</p>
+<div class="blockstack">
+<span class="scratch event">broadcast <span class="bubble">Game Over ▼</span></span>
+<span style="font-size:27px;color:var(--purple);margin-left:45px">↓</span>
+<span class="scratch event">when I receive <span class="bubble">Game Over ▼</span></span>
+<span class="scratch control">stop <span class="bubble">all ▼</span></span>
+</div>
+<div class="actions">
+<button class="btn" onclick="broadcastDemo()">▶ Send Message</button>
+</div>
+<div class="feedback" id="broadcastFeedback"></div>
+</div>
+</div>
+<button class="btn btn-yellow" onclick="finishLesson()">
+<i class="fa-solid fa-trophy"></i> Finish Lesson
+</button>
+<div class="feedback" id="finishFeedback"></div>
+</section>
+
+</main>
+
+<footer>
+<button class="btn btn-outline" id="prevBtn" onclick="go(current-1)">
+<i class="fa-solid fa-arrow-left"></i> Previous
+</button>
+<select id="slideSelect" onchange="go(Number(this.value))">
+<option value="1">1. Welcome</option>
+<option value="2">2. Play Game</option>
+<option value="3">3. Warm-Up</option>
+<option value="4">4. Game Flow</option>
+<option value="5">5. Design</option>
+<option value="6">6. Player Movement</option>
+<option value="7">7. Random Money</option>
+<option value="8">8. Score & Life</option>
+<option value="9">9. Final Challenge</option>
+</select>
+<button class="btn" id="nextBtn" onclick="go(current+1)">
+Next <i class="fa-solid fa-arrow-right"></i>
+</button>
+</footer>
+
+<script>
+let current=1;
+let design={grid:false,player:false,money:false};
+let movePos={x:2,y:2};
+let randomPos={x:3,y:1};
+let playPos={x:0,y:4};
+let moneyPos={x:3,y:1};
+let score=0,lives=3;
+let gameEnded=false;
+
+function go(n){
+ if(n<1||n>9)return;
+ current=n;
+ document.querySelectorAll('.slide').forEach(s=>s.classList.remove('active'));
+ document.getElementById('slide'+n).classList.add('active');
+ document.getElementById('counter').textContent=n+' / 9';
+ document.getElementById('slideSelect').value=n;
+ document.getElementById('prevBtn').style.visibility=n===1?'hidden':'visible';
+ document.getElementById('nextBtn').style.visibility=n===9?'hidden':'visible';
+ document.querySelector('main').scrollTop=0;
+}
+
+function celebrate(big=false){
+ if(typeof confetti==='function'){
+  confetti({
+   particleCount:big?180:75,
+   spread:big?110:65,
+   colors:['#5E48C4','#FFD071','#22c55e','#38bdf8']
+  });
+ }
+}
+
+function quiz(btn,correct,id){
+ const group=btn.parentElement;
+ group.querySelectorAll('.choice').forEach(b=>b.classList.remove('correct','wrong'));
+ btn.classList.add(correct?'correct':'wrong');
+ document.getElementById(id).textContent=correct?'Correct!':'Try again!';
+ if(correct)celebrate();
+}
+
+function prediction(btn,id){
+ btn.parentElement.querySelectorAll('.choice').forEach(b=>b.classList.remove('correct'));
+ btn.classList.add('correct');
+ document.getElementById(id).textContent='Great idea! Test it in the game.';
+}
+
+function renderGrid(id,player,money,showGrid=true){
+ const el=document.getElementById(id);
+ el.innerHTML='';
+ for(let y=0;y<5;y++){
+  for(let x=0;x<5;x++){
+   const cell=document.createElement('div');
+   cell.className='cell';
+   if(!showGrid)cell.style.borderColor='transparent';
+   if(player&&player.x===x&&player.y===y){
+    cell.textContent='🧍';
+    cell.classList.add('player');
+   }else if(money&&money.x===x&&money.y===y){
+    cell.textContent='💰';
+    cell.classList.add('money');
+   }
+   el.appendChild(cell);
+  }
+ }
+}
+
+function designStep(type){
+ design[type]=true;
+ renderGrid(
+  'designGrid',
+  design.player?{x:1,y:3}:null,
+  design.money?{x:3,y:1}:null,
+  design.grid
+ );
+ document.getElementById('designFeedback').textContent=
+  type==='grid'?'Grid added!':
+  type==='player'?'Player added!':'Money pouch added!';
+ if(design.grid&&design.player&&design.money)celebrate();
+}
+
+function moveDemo(dx,dy){
+ movePos.x=Math.max(0,Math.min(4,movePos.x+dx));
+ movePos.y=Math.max(0,Math.min(4,movePos.y+dy));
+ renderGrid('moveGrid',movePos,null);
+ document.getElementById('moveFeedback').textContent=
+  'Player position: ('+(movePos.x+1)+', '+(movePos.y+1)+')';
+}
+
+function resetMove(){
+ movePos={x:2,y:2};
+ renderGrid('moveGrid',movePos,null);
+ document.getElementById('moveFeedback').textContent='Use the arrows to move the player.';
+}
+
+function newMoney(exclude){
+ let x,y;
+ do{
+  x=Math.floor(Math.random()*5);
+  y=Math.floor(Math.random()*5);
+ }while(exclude&&x===exclude.x&&y===exclude.y);
+ return{x,y};
+}
+
+function randomMoney(){
+ randomPos=newMoney(randomPos);
+ renderGrid('randomGrid',null,randomPos);
+ document.getElementById('randomFeedback').textContent=
+  'Money moved to a random cell!';
+}
+
+function resetRandom(){
+ randomPos={x:3,y:1};
+ renderGrid('randomGrid',null,randomPos);
+ document.getElementById('randomFeedback').textContent='Click to move the money pouch!';
+}
+
+function playMove(dx,dy){
+ if(gameEnded)return;
+ playPos.x=Math.max(0,Math.min(4,playPos.x+dx));
+ playPos.y=Math.max(0,Math.min(4,playPos.y+dy));
+ if(playPos.x===moneyPos.x&&playPos.y===moneyPos.y){
+  score++;
+  moneyPos=newMoney(playPos);
+  document.getElementById('playFeedback').textContent='Money collected! +1 point';
+  celebrate();
+ }else{
+  document.getElementById('playFeedback').textContent='Keep moving towards the money!';
+ }
+ updatePlay();
+}
+
+function loseLife(){
+ if(gameEnded)return;
+ lives=Math.max(0,lives-1);
+ if(lives===0){
+  gameEnded=true;
+  document.getElementById('playFeedback').textContent='Game Over! No lives left.';
+ }else{
+  document.getElementById('playFeedback').textContent='One life lost!';
+ }
+ updatePlay();
+}
+
+function updatePlay(){
+ document.getElementById('scoreValue').textContent=score;
+ document.getElementById('lifeValue').textContent=lives;
+ renderGrid('playGrid',playPos,moneyPos);
+}
+
+function resetPlay(){
+ score=0;lives=3;gameEnded=false;
+ playPos={x:0,y:4};
+ moneyPos={x:3,y:1};
+ updatePlay();
+ document.getElementById('playFeedback').textContent='Collect the money pouch!';
+}
+
+function broadcastDemo(){
+ document.getElementById('broadcastFeedback').textContent=
+  'Game Over message received → stop all!';
+ celebrate();
+}
+
+function finishLesson(){
+ document.getElementById('finishFeedback').textContent='Lesson Complete!';
+ celebrate(true);
+}
+
+renderGrid('designGrid',null,null,false);
+renderGrid('moveGrid',movePos,null);
+renderGrid('randomGrid',null,randomPos);
+updatePlay();
+go(1);
+</script>
+</body>
+</html>
